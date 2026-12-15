@@ -2,7 +2,7 @@
 
 ## Phase Status
 - [x] **Phase 0:** Environment and scaffolding
-- [ ] **Phase 1:** Database layer (migrations, models, factories, seeder)
+- [x] **Phase 1:** Database layer (migrations, models, factories, seeder)
 - [ ] **Phase 2:** Layout and shared UI (layout, print CSS, routes)
 - [ ] **Phase 3:** Employee directory (index, search, pagination)
 - [ ] **Phase 4:** Create/Edit form (4a, 4b, 4c)
@@ -48,3 +48,26 @@
 3. Confirm whether `date_of_retirement` should remain manual or add an optional auto-suggestion.
 4. Confirm role permissions for Phase 7 (`admin`, `editor`, `viewer`).
 5. Confirm whether training rows need stable IDs/audit history instead of delete-and-recreate in Phase 5.
+
+---
+
+## Phase 1: Database layer (Completed)
+
+### Files Created / Changed
+- `database/migrations/2026_12_15_165715_create_employees_table.php`: Created `employees` table with all 14 particulars + remarks columns, unique `pen`, and indexes on `name`, `district`, `region`.
+- `database/migrations/2026_12_15_165716_create_employee_trainings_table.php`: Created `employee_trainings` table with `employee_id` cascade FK, `category` enum, shared + category-specific columns, and composite index `(employee_id, category)`.
+- `app/Models/Employee.php`: Added `$fillable`, date casts, `trainings()`, and the 5 category-specific `HasMany` relations (`basicCourses`, `inServiceCourses`, `imgCourses`, `ncdcNfscCourses`, `otherTrainings`).
+- `app/Models/EmployeeTraining.php`: Added category constants (`CATEGORIES`), `$fillable`, date/integer casts, and `employee()` relation.
+- `database/factories/EmployeeFactory.php`: Realistic employee particulars factory with retirement > DOB/entry invariant.
+- `database/factories/EmployeeTrainingFactory.php`: Category-aware factory (`forCategory`) matching the category/column matrix.
+- `database/seeders/DatabaseSeeder.php`: Seeds 10 employees with 2–6 trainings each across all 5 categories.
+
+### Commands Run
+- `php artisan make:model Employee -mf --no-interaction`
+- `php artisan make:model EmployeeTraining -mf --no-interaction`
+- `php artisan migrate:fresh --seed --no-interaction`
+- `php artisan tinker` verification of employee, training, and per-category counts.
+
+### Decisions Made
+- Added `EmployeeTraining::CATEGORIES` and per-category constants so validation, config, factories, and queries stay aligned.
+- Stored `theory_attempts` and `practical_attempts` as `unsignedInteger` nullable columns.
