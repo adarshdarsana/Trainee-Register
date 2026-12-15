@@ -5,7 +5,7 @@
 - [x] **Phase 1:** Database layer (migrations, models, factories, seeder)
 - [x] **Phase 2:** Layout and shared UI (layout, print CSS, routes)
 - [x] **Phase 3:** Employee directory (index, search, pagination)
-- [ ] **Phase 4:** Create/Edit form (4a, 4b, 4c)
+- [~] **Phase 4:** Create/Edit form (4a done; 4b, 4c pending)
 - [ ] **Phase 5:** Controller logic and validation
 - [ ] **Phase 6:** Proforma-A show view and printing
 - [ ] **Phase 7:** Authentication and roles
@@ -106,3 +106,19 @@
 
 ### Decisions Made
 - Grouped search `orWhere` clauses inside a nested `where()` closure so future filter conditions in Phase 9 compose cleanly without operator precedence bugs.
+
+---
+
+## Phase 4a: Section I & VII form partial (Completed)
+
+### Files Created / Changed
+- `app/Http/Controllers/EmployeeTrainingController.php`: Wired `edit()` to eager-load `trainings` (`$employee->load('trainings')`).
+- `resources/views/employees/_form.blade.php`: Built Section I (items 1–14 + particulars remarks) and Section VII (general remarks) with `old()` repopulation, `Y-m-d` date formatting, `@error` invalid feedback, and required markers.
+- `resources/views/employees/create.blade.php`: Built create form posting to `employees.store`.
+- `resources/views/employees/edit.blade.php`: Built edit form posting `PUT` to `employees.update`.
+
+### Commands Run
+- Verified `GET /employees/create` and `GET /employees/1/edit` over HTTP (`HTTP 200`, Section I and Section VII present, `Y-m-d` dates and selected `executive_status` populated).
+
+### Decisions Made
+- Added a placeholder comment in `_form.blade.php` between Section I and Section VII where config-driven training sections will be included in Phases 4b and 4c.

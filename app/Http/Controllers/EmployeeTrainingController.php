@@ -46,6 +46,8 @@ class EmployeeTrainingController extends Controller
 
     public function edit(Employee $employee): View
     {
+        $employee->load('trainings');
+
         return view('employees.edit', compact('employee'));
     }
 
