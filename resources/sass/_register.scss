@@ -94,15 +94,22 @@ body {
         padding: 0 !important;
     }
 
+    .table-responsive {
+        overflow: visible !important;
+    }
+
     .register-table {
-        font-size: 9pt;
+        font-size: 7.5pt;
         border-color: #000 !important;
+        width: 100% !important;
 
         th,
         td {
             border: 1px solid #000 !important;
-            padding: 3px 5px !important;
+            padding: 2px 3px !important;
             color: #000 !important;
+            word-wrap: break-word;
+            overflow-wrap: anywhere;
         }
 
         thead {

@@ -7,7 +7,7 @@
 - [x] **Phase 3:** Employee directory (index, search, pagination)
 - [x] **Phase 4:** Create/Edit form (4a, 4b, 4c)
 - [x] **Phase 5:** Controller logic and validation
-- [ ] **Phase 6:** Proforma-A show view and printing
+- [x] **Phase 6:** Proforma-A show view and printing
 - [ ] **Phase 7:** Authentication and roles
 - [ ] **Phase 8:** Automated tests
 - [ ] **Phase 9:** Hardening, extras, deployment notes
@@ -175,3 +175,19 @@
 ### Decisions Made
 - Derived per-category `Rule::in` rules directly from `config('training_categories')` inside `StoreEmployeeRequest` to keep allowed options single-sourced.
 - `UpdateEmployeeRequest` extends `StoreEmployeeRequest` to share all rules except `pen` uniqueness.
+
+---
+
+## Phase 6: Proforma-A show view and printing (Completed)
+
+### Files Created / Changed
+- `resources/views/employees/show.blade.php`: Built full Proforma-A view with `.no-print` toolbar (Back, Edit, Print), 14-row particulars table (`rowspan="14"` remarks cell and `rowspan="2"` Educational Qualifications for items 12–13), all 5 training sections via config, and Section VII General Remarks.
+- `resources/views/employees/_training_show_table.blade.php`: Config-driven display table partial matching form headers (without Action column), formatting dates as `d-m-Y`, inserting `.page-break` before `in_service` and `other`, and rendering `"Nil"` when empty.
+- `resources/sass/_register.scss`: Overrode `.table-responsive { overflow: visible !important; }` in `@media print` and set `7.5pt` compact cell sizing with `overflow-wrap: anywhere` so wide 16-column tables fit A4 landscape.
+
+### Commands Run
+- `npm run build`
+- Verified `GET /employees/1` over HTTP (`HTTP 200`, `rowspan="14"`, Educational Qualifications `rowspan="2"`, 2 `.page-break` dividers, `"Nil"` empty-category rows, and `window.print()` button present).
+
+### Decisions Made
+- Extracted `_training_show_table.blade.php` so all 5 training display tables derive from `config/training_categories.php` without duplicating markup.
