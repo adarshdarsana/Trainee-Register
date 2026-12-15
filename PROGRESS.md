@@ -5,7 +5,7 @@
 - [x] **Phase 1:** Database layer (migrations, models, factories, seeder)
 - [x] **Phase 2:** Layout and shared UI (layout, print CSS, routes)
 - [x] **Phase 3:** Employee directory (index, search, pagination)
-- [~] **Phase 4:** Create/Edit form (4a, 4b done; 4c pending)
+- [x] **Phase 4:** Create/Edit form (4a, 4b, 4c)
 - [ ] **Phase 5:** Controller logic and validation
 - [ ] **Phase 6:** Proforma-A show view and printing
 - [ ] **Phase 7:** Authentication and roles
@@ -137,3 +137,20 @@
 
 ### Decisions Made
 - Structured `columns` in `config/training_categories.php` with nested `'group'` + `'children'` entries so both form headers (`colspan`/`rowspan`) and Proforma-A show headers (Phase 6) compute cleanly from one definition.
+
+---
+
+## Phase 4c: IMG, NCDC/NFSC, Other sections & row JS (Completed)
+
+### Files Created / Changed
+- `resources/views/employees/_form.blade.php`: Rendered all 5 training sections (`basic`, `in_service`, `img`, `ncdc_nfsc`, `other`) from `config('training_categories')`.
+- `resources/js/training-form.js`: Implemented dynamic Add Row (clone first row, clear values, re-index), Remove Row (delete + re-index, or clear values when last remaining row), and serial/input name re-indexing (`trainings[category][index][field]`).
+- `resources/js/app.js`: Imported `training-form.js` into the Vite JS bundle.
+
+### Commands Run
+- `npm run build`
+- Verified `GET /employees/create` and `GET /employees/1/edit` over HTTP (`HTTP 200`, all 5 `.training-section` blocks, 5 `.add-row-btn` buttons, IMG `STP`/`Non STP`, NCDC/NFSC `conducted_by` select, Other `Successfully completed`, and seeded rows rendered).
+- Verified `public/build/assets/app-*.js` includes the compiled `training-form.js` logic.
+
+### Decisions Made
+- Bundled the row management script via Vite (`resources/js/training-form.js`) using `data-field` attributes for deterministic input name re-indexing, and stripped cloned `.invalid-feedback` / `.is-invalid` states on new rows.

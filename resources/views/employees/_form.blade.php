@@ -264,14 +264,14 @@
     </div>
 </div>
 
-{{-- Training sections (4b: Basic and In-Service; 4c adds IMG, NCDC/NFSC, Other) --}}
+{{-- Training sections (all 5 categories from config/training_categories.php) --}}
 @php
     $trainingCategories = config('training_categories');
 @endphp
 
-@foreach (['basic', 'in_service'] as $categoryKey)
+@foreach ($trainingCategories as $section)
     @include('employees._training_section', [
-        'section' => $trainingCategories[$categoryKey],
+        'section' => $section,
         'employee' => $employee,
     ])
 @endforeach
