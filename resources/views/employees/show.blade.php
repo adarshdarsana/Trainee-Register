@@ -12,9 +12,11 @@
             <a href="{{ route('employees.index') }}" class="btn btn-outline-secondary">
                 <i class="bi bi-arrow-left me-1"></i>Back
             </a>
-            <a href="{{ route('employees.edit', $employee) }}" class="btn btn-outline-primary">
-                <i class="bi bi-pencil me-1"></i>Edit
-            </a>
+            @can('update', $employee)
+                <a href="{{ route('employees.edit', $employee) }}" class="btn btn-outline-primary">
+                    <i class="bi bi-pencil me-1"></i>Edit
+                </a>
+            @endcan
             <button type="button" class="btn btn-dark" onclick="window.print()">
                 <i class="bi bi-printer me-1"></i>Print Proforma-A
             </button>

@@ -16,6 +16,8 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $this->call(UserSeeder::class);
+
         $employees = Employee::factory(10)->create();
 
         // Ensure every category is represented and each employee gets 2-6 trainings.

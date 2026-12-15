@@ -16,6 +16,8 @@ class EmployeeTrainingController extends Controller
 {
     public function index(Request $request): View
     {
+        $this->authorize('viewAny', Employee::class);
+
         $search = trim((string) $request->query('search', ''));
 
         $employees = Employee::withCount('trainings')
@@ -36,11 +38,15 @@ class EmployeeTrainingController extends Controller
 
     public function create(): View
     {
+        $this->authorize('create', Employee::class);
+
         return view('employees.create');
     }
 
     public function store(StoreEmployeeRequest $request): RedirectResponse
     {
+        $this->authorize('create', Employee::class);
+
         $validated = $request->validated();
 
         $employee = DB::transaction(function () use ($validated) {
@@ -57,6 +63,8 @@ class EmployeeTrainingController extends Controller
 
     public function show(Employee $employee): View
     {
+        $this->authorize('view', $employee);
+
         $employee->load('trainings');
         $trainingsByCategory = $employee->trainings->groupBy('category');
 
@@ -65,6 +73,8 @@ class EmployeeTrainingController extends Controller
 
     public function edit(Employee $employee): View
     {
+        $this->authorize('update', $employee);
+
         $employee->load('trainings');
         $trainingsByCategory = $employee->trainings->groupBy('category');
 
@@ -73,6 +83,8 @@ class EmployeeTrainingController extends Controller
 
     public function update(UpdateEmployeeRequest $request, Employee $employee): RedirectResponse
     {
+        $this->authorize('update', $employee);
+
         $validated = $request->validated();
 
         DB::transaction(function () use ($employee, $validated) {
@@ -88,6 +100,8 @@ class EmployeeTrainingController extends Controller
 
     public function destroy(Employee $employee): RedirectResponse
     {
+        $this->authorize('delete', $employee);
+
         $employee->delete();
 
         return redirect()

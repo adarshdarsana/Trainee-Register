@@ -8,7 +8,7 @@
 - [x] **Phase 4:** Create/Edit form (4a, 4b, 4c)
 - [x] **Phase 5:** Controller logic and validation
 - [x] **Phase 6:** Proforma-A show view and printing
-- [ ] **Phase 7:** Authentication and roles
+- [x] **Phase 7:** Authentication and roles
 - [ ] **Phase 8:** Automated tests
 - [ ] **Phase 9:** Hardening, extras, deployment notes
 
@@ -191,3 +191,38 @@
 
 ### Decisions Made
 - Extracted `_training_show_table.blade.php` so all 5 training display tables derive from `config/training_categories.php` without duplicating markup.
+
+---
+
+## Phase 7: Authentication and roles (Completed)
+
+### Files Created / Changed
+- Installed `laravel/breeze` (Blade stack) and restored Bootstrap 5 + Sass Vite configuration (`vite.config.js`, `resources/js/app.js`), removing `tailwind.config.js` and `postcss.config.js`.
+- `resources/views/layouts/{app,guest}.blade.php`, `resources/views/auth/*.blade.php`, `resources/views/profile/*.blade.php`: Restyled Breeze authentication and profile pages to Bootstrap 5; added user menu with role badge and logout in `app.blade.php`.
+- `database/migrations/2026_12_15_171046_add_role_to_users_table.php`: Added `role` enum (`admin`, `editor`, `viewer`, default `viewer`) to `users`.
+- `app/Models/User.php` & `database/factories/UserFactory.php`: Added role constants, `isAdmin()`, `canEditRecords()`, and factory role states.
+- `database/seeders/UserSeeder.php` & `database/seeders/DatabaseSeeder.php`: Seeded dev users for each role.
+- `app/Policies/EmployeePolicy.php`: Enforced `viewer` (read-only), `editor` (create/update), `admin` (create/update/delete).
+- `app/Http/Controllers/Controller.php`, `EmployeeTrainingController.php`, `StoreEmployeeRequest.php`, `UpdateEmployeeRequest.php`: Enabled `AuthorizesRequests` and enforced authorization across all endpoints.
+- `routes/web.php`: Wrapped `employees` resource and `profile` routes in `auth` middleware; redirected `/dashboard` to `employees.index`.
+- `resources/views/employees/{index,show}.blade.php`: Hid create/edit/delete buttons when unauthorized (`@can`).
+
+### Dev Credentials (Development Only)
+- **Admin:** `admin@example.com` / `password`
+- **Editor:** `editor@example.com` / `password`
+- **Viewer:** `viewer@example.com` / `password`
+
+### Commands Run
+- `composer require laravel/breeze --dev --no-interaction`
+- `php artisan breeze:install blade --no-interaction`
+- `npm run build`
+- `php artisan migrate:fresh --seed --no-interaction`
+- Verified over HTTP against `php artisan serve`:
+  - Guest `/employees` redirects to `/login` (`HTTP 200`).
+  - `viewer@example.com`: `index` & `show` = `200`, Create/Edit/Delete buttons hidden, `/employees/create` & `/employees/1/edit` = `403`.
+  - `editor@example.com`: Create & Edit = `200`, Delete button hidden, `DELETE /employees/1` = `403`.
+  - `admin@example.com`: Create, Edit, Delete buttons visible, `/profile` = `200`.
+
+### Decisions Made
+- Restyled all Breeze auth and profile views to Bootstrap 5 instead of mixing Tailwind CSS with Bootstrap 5.
+- Redirected `/dashboard` to `employees.index` so Breeze's default post-login redirect works cleanly.

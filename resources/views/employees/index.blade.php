@@ -8,9 +8,11 @@
             <h1 class="h4 mb-0">Employee Training Directory</h1>
             <small class="text-muted">Proforma-A records ({{ $employees->total() }} total)</small>
         </div>
-        <a href="{{ route('employees.create') }}" class="btn btn-primary">
-            <i class="bi bi-person-plus me-1"></i>New Employee Entry
-        </a>
+        @can('create', \App\Models\Employee::class)
+            <a href="{{ route('employees.create') }}" class="btn btn-primary">
+                <i class="bi bi-person-plus me-1"></i>New Employee Entry
+            </a>
+        @endcan
     </div>
 
     <div class="card shadow-sm mb-3">
@@ -93,16 +95,20 @@
                                 <a href="{{ route('employees.show', $employee) }}" class="btn btn-sm btn-outline-primary" title="View Proforma-A">
                                     <i class="bi bi-file-earmark-text me-1"></i>Proforma
                                 </a>
-                                <a href="{{ route('employees.edit', $employee) }}" class="btn btn-sm btn-outline-secondary" title="Edit">
-                                    <i class="bi bi-pencil"></i>
-                                </a>
-                                <form action="{{ route('employees.destroy', $employee) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete {{ addslashes($employee->name) }} and all their training records?');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
-                                        <i class="bi bi-trash"></i>
-                                    </button>
-                                </form>
+                                @can('update', $employee)
+                                    <a href="{{ route('employees.edit', $employee) }}" class="btn btn-sm btn-outline-secondary" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                @endcan
+                                @can('delete', $employee)
+                                    <form action="{{ route('employees.destroy', $employee) }}" method="POST" class="d-inline" onsubmit="return confirm({{ \Illuminate\Support\Js::from("Delete {$employee->name} and all their training records?") }});">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                @endcan
                             </td>
                         </tr>
                     @empty
@@ -116,9 +122,11 @@
                                     </div>
                                 @else
                                     No employee records found yet.
-                                    <div class="mt-2">
-                                        <a href="{{ route('employees.create') }}" class="btn btn-sm btn-primary">Add First Employee</a>
-                                    </div>
+                                    @can('create', \App\Models\Employee::class)
+                                        <div class="mt-2">
+                                            <a href="{{ route('employees.create') }}" class="btn btn-sm btn-primary">Add First Employee</a>
+                                        </div>
+                                    @endcan
                                 @endif
                             </td>
                         </tr>
