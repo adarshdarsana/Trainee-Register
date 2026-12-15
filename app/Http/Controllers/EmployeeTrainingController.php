@@ -9,9 +9,24 @@ use Illuminate\View\View;
 
 class EmployeeTrainingController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        return view('employees.index');
+        $search = trim((string) $request->query('search', ''));
+
+        $employees = Employee::withCount('trainings')
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                        ->orWhere('pen', 'like', "%{$search}%")
+                        ->orWhere('station_office', 'like', "%{$search}%")
+                        ->orWhere('district', 'like', "%{$search}%");
+                });
+            })
+            ->latest()
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('employees.index', compact('employees', 'search'));
     }
 
     public function create(): View

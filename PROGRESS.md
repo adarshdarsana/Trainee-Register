@@ -4,7 +4,7 @@
 - [x] **Phase 0:** Environment and scaffolding
 - [x] **Phase 1:** Database layer (migrations, models, factories, seeder)
 - [x] **Phase 2:** Layout and shared UI (layout, print CSS, routes)
-- [ ] **Phase 3:** Employee directory (index, search, pagination)
+- [x] **Phase 3:** Employee directory (index, search, pagination)
 - [ ] **Phase 4:** Create/Edit form (4a, 4b, 4c)
 - [ ] **Phase 5:** Controller logic and validation
 - [ ] **Phase 6:** Proforma-A show view and printing
@@ -91,3 +91,18 @@
 
 ### Decisions Made
 - Placed print and table styles in `resources/sass/_register.scss` so they compile cleanly into the single Vite CSS bundle alongside Bootstrap.
+
+---
+
+## Phase 3: Employee directory (Completed)
+
+### Files Created / Changed
+- `app/Http/Controllers/EmployeeTrainingController.php`: Implemented `index()` with `withCount('trainings')`, search across `name`, `pen`, `station_office`, and `district`, `latest()`, and `paginate(15)->withQueryString()`.
+- `resources/views/employees/index.blade.php`: Built directory view with search/reset form, serial numbering across pages, status and trainings count badges, Proforma/Edit/Delete actions (with confirmation), empty state, and `pagination::bootstrap-5` links.
+
+### Commands Run
+- Verified seeded employee data via `php artisan tinker`.
+- Verified HTTP 200 responses via `php artisan serve`: `/employees` (10 rows), `/employees?search=880988` (1 row + Reset button), `/employees?search=Kottayam` (2 rows), and `/employees?search=NONEXISTENT_XYZ` (empty state).
+
+### Decisions Made
+- Grouped search `orWhere` clauses inside a nested `where()` closure so future filter conditions in Phase 9 compose cleanly without operator precedence bugs.
