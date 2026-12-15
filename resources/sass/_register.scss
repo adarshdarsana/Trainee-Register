@@ -1,0 +1,127 @@
+// Shared styles for Training Register (Proforma-A)
+
+body {
+    background-color: #f8f9fa;
+}
+
+.register-sheet {
+    background-color: #fff;
+}
+
+.register-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+
+    th,
+    td {
+        border: 1px solid #343a40;
+        padding: 0.35rem 0.45rem;
+        vertical-align: middle;
+    }
+
+    thead th {
+        background-color: #f1f3f5;
+        font-weight: 600;
+        text-align: center;
+    }
+}
+
+.form-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+
+    th,
+    td {
+        border: 1px solid #dee2e6;
+        padding: 0.35rem;
+        vertical-align: middle;
+    }
+
+    thead th {
+        background-color: #f8f9fa;
+        font-weight: 600;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .form-control-sm,
+    .form-select-sm {
+        min-width: 90px;
+    }
+}
+
+.required-star {
+    color: #dc3545;
+    font-weight: 700;
+}
+
+.page-break {
+    margin-top: 1.5rem;
+}
+
+@media print {
+    @page {
+        size: A4 landscape;
+        margin: 8mm;
+    }
+
+    body {
+        background-color: #fff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+
+    .container,
+    .container-fluid {
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .card,
+    .register-sheet {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+    }
+
+    .register-table {
+        font-size: 9pt;
+        border-color: #000 !important;
+
+        th,
+        td {
+            border: 1px solid #000 !important;
+            padding: 3px 5px !important;
+            color: #000 !important;
+        }
+
+        thead {
+            display: table-header-group;
+        }
+
+        thead th {
+            background-color: #efefef !important;
+        }
+
+        tr {
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+    }
+
+    .page-break {
+        page-break-before: always;
+        break-before: page;
+        margin-top: 0;
+    }
+}

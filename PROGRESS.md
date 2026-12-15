@@ -3,7 +3,7 @@
 ## Phase Status
 - [x] **Phase 0:** Environment and scaffolding
 - [x] **Phase 1:** Database layer (migrations, models, factories, seeder)
-- [ ] **Phase 2:** Layout and shared UI (layout, print CSS, routes)
+- [x] **Phase 2:** Layout and shared UI (layout, print CSS, routes)
 - [ ] **Phase 3:** Employee directory (index, search, pagination)
 - [ ] **Phase 4:** Create/Edit form (4a, 4b, 4c)
 - [ ] **Phase 5:** Controller logic and validation
@@ -71,3 +71,23 @@
 ### Decisions Made
 - Added `EmployeeTraining::CATEGORIES` and per-category constants so validation, config, factories, and queries stay aligned.
 - Stored `theory_attempts` and `practical_attempts` as `unsignedInteger` nullable columns.
+
+---
+
+## Phase 2: Layout and shared UI (Completed)
+
+### Files Created / Changed
+- `resources/views/layouts/app.blade.php`: Shared Bootstrap 5 layout with navbar (`All Records`, `New Employee Entry`), flash alerts (`success`, `error`), validation error summary, `@stack('styles')`, `@stack('scripts')`, and Vite assets.
+- `resources/sass/_register.scss`: Added `.register-table`, `.form-table`, `.page-break`, and `@media print` (A4 landscape, `8mm` margin, hide `.no-print`, black borders, repeated headers).
+- `resources/sass/app.scss`: Imported `_register.scss`.
+- `routes/web.php`: Redirected `/` to `employees.index` and registered `Route::resource('employees', EmployeeTrainingController::class)`.
+- `app/Http/Controllers/EmployeeTrainingController.php`: Created resource controller skeleton.
+- `resources/views/employees/{index,create,show,edit}.blade.php`: Created placeholder Blade views for all resource pages.
+
+### Commands Run
+- `npm run build`
+- `php artisan route:list --path=employees`
+- Verified HTTP 200 and navbar rendering across `/`, `/employees`, `/employees/create`, `/employees/1`, `/employees/1/edit` via `php artisan serve`.
+
+### Decisions Made
+- Placed print and table styles in `resources/sass/_register.scss` so they compile cleanly into the single Vite CSS bundle alongside Bootstrap.
