@@ -6,7 +6,7 @@
 - [x] **Phase 2:** Layout and shared UI (layout, print CSS, routes)
 - [x] **Phase 3:** Employee directory (index, search, pagination)
 - [x] **Phase 4:** Create/Edit form (4a, 4b, 4c)
-- [ ] **Phase 5:** Controller logic and validation
+- [x] **Phase 5:** Controller logic and validation
 - [ ] **Phase 6:** Proforma-A show view and printing
 - [ ] **Phase 7:** Authentication and roles
 - [ ] **Phase 8:** Automated tests
@@ -154,3 +154,24 @@
 
 ### Decisions Made
 - Bundled the row management script via Vite (`resources/js/training-form.js`) using `data-field` attributes for deterministic input name re-indexing, and stripped cloned `.invalid-feedback` / `.is-invalid` states on new rows.
+
+---
+
+## Phase 5: Controller logic and validation (Completed)
+
+### Files Created / Changed
+- `app/Http/Requests/StoreEmployeeRequest.php`: Full validation for particulars, `date_of_retirement` `after:date_of_birth`, unique `pen`, per-category `Rule::in` checks derived from `config/training_categories.php`, `prohibited` `result` on `basic`, and `after()` check rejecting unknown category keys.
+- `app/Http/Requests/UpdateEmployeeRequest.php`: Extends `StoreEmployeeRequest`, overriding `penUniqueRule()` to ignore the current employee.
+- `app/Http/Controllers/EmployeeTrainingController.php`: Implemented `store`, `show`, `edit`, `update`, `destroy`, and `syncTrainings` inside `DB::transaction`, skipping blank `course_name` rows, replacing trainings on update, and loading trainings in one query (`groupBy('category')`).
+- `resources/views/employees/_training_section.blade.php`: Used pre-grouped `$trainingsByCategory` collection when provided.
+
+### Commands Run
+- Executed end-to-end HTTP + session + DB verification against `php artisan serve`:
+  - `POST /employees`: Created employee + 2 valid trainings, ignored 1 blank `img` row, flashed success message.
+  - Duplicate `pen`, `date_of_retirement` before `date_of_birth`, invalid category-specific `result`, and unknown category key all rejected with validation errors.
+  - `PUT /employees/{id}`: Allowed same `pen`, replaced trainings inside transaction, flashed success message.
+  - `DELETE /employees/{id}`: Cascade-deleted all trainings (`0` remaining) and flashed success message.
+
+### Decisions Made
+- Derived per-category `Rule::in` rules directly from `config('training_categories')` inside `StoreEmployeeRequest` to keep allowed options single-sourced.
+- `UpdateEmployeeRequest` extends `StoreEmployeeRequest` to share all rules except `pen` uniqueness.

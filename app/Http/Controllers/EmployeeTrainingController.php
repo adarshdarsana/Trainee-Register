@@ -2,9 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreEmployeeRequest;
+use App\Http\Requests\UpdateEmployeeRequest;
 use App\Models\Employee;
+use App\Models\EmployeeTraining;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class EmployeeTrainingController extends Controller
@@ -34,30 +39,117 @@ class EmployeeTrainingController extends Controller
         return view('employees.create');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreEmployeeRequest $request): RedirectResponse
     {
-        return redirect()->route('employees.index');
+        $validated = $request->validated();
+
+        $employee = DB::transaction(function () use ($validated) {
+            $employee = Employee::create(Arr::except($validated, ['trainings']));
+            $this->syncTrainings($employee, $validated['trainings'] ?? []);
+
+            return $employee;
+        });
+
+        return redirect()
+            ->route('employees.show', $employee)
+            ->with('success', 'Employee training record created successfully.');
     }
 
     public function show(Employee $employee): View
     {
-        return view('employees.show', compact('employee'));
+        $employee->load('trainings');
+        $trainingsByCategory = $employee->trainings->groupBy('category');
+
+        return view('employees.show', compact('employee', 'trainingsByCategory'));
     }
 
     public function edit(Employee $employee): View
     {
         $employee->load('trainings');
+        $trainingsByCategory = $employee->trainings->groupBy('category');
 
-        return view('employees.edit', compact('employee'));
+        return view('employees.edit', compact('employee', 'trainingsByCategory'));
     }
 
-    public function update(Request $request, Employee $employee): RedirectResponse
+    public function update(UpdateEmployeeRequest $request, Employee $employee): RedirectResponse
     {
-        return redirect()->route('employees.show', $employee);
+        $validated = $request->validated();
+
+        DB::transaction(function () use ($employee, $validated) {
+            $employee->update(Arr::except($validated, ['trainings']));
+            $employee->trainings()->delete();
+            $this->syncTrainings($employee, $validated['trainings'] ?? []);
+        });
+
+        return redirect()
+            ->route('employees.show', $employee)
+            ->with('success', 'Employee training record updated successfully.');
     }
 
     public function destroy(Employee $employee): RedirectResponse
     {
-        return redirect()->route('employees.index');
+        $employee->delete();
+
+        return redirect()
+            ->route('employees.index')
+            ->with('success', 'Employee record deleted successfully.');
+    }
+
+    /**
+     * Persist non-empty training rows per category for an employee.
+     */
+    protected function syncTrainings(Employee $employee, array $trainingsByCategory): void
+    {
+        $categoriesConfig = config('training_categories', []);
+        $rowsToCreate = [];
+
+        foreach (EmployeeTraining::CATEGORIES as $category) {
+            $rows = $trainingsByCategory[$category] ?? [];
+            if (! is_array($rows)) {
+                continue;
+            }
+
+            $allowedFields = $this->categoryFields($categoriesConfig[$category]['columns'] ?? []);
+
+            foreach ($rows as $row) {
+                if (! is_array($row)) {
+                    continue;
+                }
+
+                $courseName = trim((string) ($row['course_name'] ?? ''));
+                if ($courseName === '') {
+                    continue;
+                }
+
+                $payload = Arr::only($row, $allowedFields);
+                $payload['course_name'] = $courseName;
+                $payload['category'] = $category;
+
+                $rowsToCreate[] = $payload;
+            }
+        }
+
+        if ($rowsToCreate !== []) {
+            $employee->trainings()->createMany($rowsToCreate);
+        }
+    }
+
+    /**
+     * Extract leaf field names configured for a training category.
+     */
+    private function categoryFields(array $columns): array
+    {
+        $fields = [];
+        foreach ($columns as $col) {
+            if (isset($col['group'])) {
+                foreach ($col['children'] as $child) {
+                    $fields[] = $child['field'];
+                }
+            } else {
+                $fields[] = $col['field'];
+            }
+        }
+
+        return $fields;
     }
 }

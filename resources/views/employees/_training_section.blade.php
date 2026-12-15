@@ -17,6 +17,8 @@
     $oldRows = old("trainings.{$category}");
     if (is_array($oldRows) && count($oldRows) > 0) {
         $rows = array_values($oldRows);
+    } elseif (isset($trainingsByCategory) && $trainingsByCategory instanceof \Illuminate\Support\Collection) {
+        $rows = $trainingsByCategory->get($category, collect())->values()->all();
     } elseif ($employee) {
         $rows = $employee->trainings->where('category', $category)->values()->all();
     } else {
