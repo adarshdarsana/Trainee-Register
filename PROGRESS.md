@@ -5,7 +5,7 @@
 - [x] **Phase 1:** Database layer (migrations, models, factories, seeder)
 - [x] **Phase 2:** Layout and shared UI (layout, print CSS, routes)
 - [x] **Phase 3:** Employee directory (index, search, pagination)
-- [~] **Phase 4:** Create/Edit form (4a done; 4b, 4c pending)
+- [~] **Phase 4:** Create/Edit form (4a, 4b done; 4c pending)
 - [ ] **Phase 5:** Controller logic and validation
 - [ ] **Phase 6:** Proforma-A show view and printing
 - [ ] **Phase 7:** Authentication and roles
@@ -122,3 +122,18 @@
 
 ### Decisions Made
 - Added a placeholder comment in `_form.blade.php` between Section I and Section VII where config-driven training sections will be included in Phases 4b and 4c.
+
+---
+
+## Phase 4b: Config-driven Basic & In-Service sections (Completed)
+
+### Files Created / Changed
+- `config/training_categories.php`: Defined all 5 training categories (`basic`, `in_service`, `img`, `ncdc_nfsc`, `other`), their `tbody_id`, `page_break_before`, column trees (single and grouped headers), input types, and per-category select options.
+- `resources/views/employees/_training_section.blade.php`: Built reusable config-driven training form table partial with multi-row headers, `old()` repopulation, blank first row fallback, `Add Row` button, per-row remove button, and `trainings[category][index][field]` input names.
+- `resources/views/employees/_form.blade.php`: Rendered `basic` and `in_service` sections via `_training_section`.
+
+### Commands Run
+- Verified `GET /employees/create` and `GET /employees/2/edit` over HTTP (`HTTP 200`, `tbody-basic`, `tbody-in-service`, `trainings[basic][0][course_name]`, `trainings[in_service][0][result]`, `station_attachment`, and `Add Row` buttons present).
+
+### Decisions Made
+- Structured `columns` in `config/training_categories.php` with nested `'group'` + `'children'` entries so both form headers (`colspan`/`rowspan`) and Proforma-A show headers (Phase 6) compute cleanly from one definition.

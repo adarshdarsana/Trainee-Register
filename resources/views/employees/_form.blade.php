@@ -264,7 +264,17 @@
     </div>
 </div>
 
-{{-- Training sections (Phases 4b and 4c) --}}
+{{-- Training sections (4b: Basic and In-Service; 4c adds IMG, NCDC/NFSC, Other) --}}
+@php
+    $trainingCategories = config('training_categories');
+@endphp
+
+@foreach (['basic', 'in_service'] as $categoryKey)
+    @include('employees._training_section', [
+        'section' => $trainingCategories[$categoryKey],
+        'employee' => $employee,
+    ])
+@endforeach
 
 {{-- Section VII: General Remarks --}}
 <div class="card shadow-sm mb-4">
