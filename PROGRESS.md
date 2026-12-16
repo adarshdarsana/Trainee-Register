@@ -9,7 +9,7 @@
 - [x] **Phase 5:** Controller logic and validation
 - [x] **Phase 6:** Proforma-A show view and printing
 - [x] **Phase 7:** Authentication and roles
-- [ ] **Phase 8:** Automated tests
+- [x] **Phase 8:** Automated tests
 - [ ] **Phase 9:** Hardening, extras, deployment notes
 
 ---
@@ -226,3 +226,17 @@
 ### Decisions Made
 - Restyled all Breeze auth and profile views to Bootstrap 5 instead of mixing Tailwind CSS with Bootstrap 5.
 - Redirected `/dashboard` to `employees.index` so Breeze's default post-login redirect works cleanly.
+
+---
+
+## Phase 8: Automated tests (Completed)
+
+### Files Created / Changed
+- `tests/Feature/EmployeeTrainingTest.php`: Added 11 feature tests covering guest redirects, directory search & pagination query preservation, store across all 5 categories, ignoring blank `course_name` rows, update replacing trainings & keeping own PEN, duplicate PEN rejection, retirement-before-birth validation, invalid category options & unknown category rejection, cascade delete, Proforma-A show + `"Nil"` rendering, and `viewer`/`editor`/`admin` role authorization.
+- `tests/Feature/ExampleTest.php`: Updated root test to assert redirect from `/` to `employees.index`.
+
+### Commands Run
+- `php artisan test` (`36 passed (135 assertions)` in `4.67s`, including all 23 Breeze auth/profile tests, `ExampleTest`, `Unit\ExampleTest`, and all 11 `EmployeeTrainingTest` cases).
+
+### Decisions Made
+- Updated `ExampleTest` to reflect the intentional Phase 2 redirect from `/` to `employees.index`.
