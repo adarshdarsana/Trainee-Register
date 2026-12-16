@@ -110,7 +110,7 @@ class StoreEmployeeRequest extends FormRequest
                 if ($unknownCategories !== []) {
                     $validator->errors()->add(
                         'trainings',
-                        'Unknown training category: ' . implode(', ', $unknownCategories)
+                        'Unknown training category: '.implode(', ', $unknownCategories)
                     );
                 }
             },

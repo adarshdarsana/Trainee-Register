@@ -352,4 +352,44 @@ class EmployeeTrainingTest extends TestCase
         // Admin: can delete
         $this->actingAs($admin)->delete(route('employees.destroy', $employee))->assertRedirect(route('employees.index'));
     }
+
+    public function test_index_filters_by_district_region_and_executive_status(): void
+    {
+        $viewer = User::factory()->viewer()->create();
+
+        Employee::factory()->create([
+            'name' => 'Target Executive',
+            'pen' => '100001',
+            'district' => 'Thrissur',
+            'region' => 'Ernakulam Region',
+            'executive_status' => 'Executive',
+        ]);
+
+        Employee::factory()->create([
+            'name' => 'Same District NonExec',
+            'pen' => '100002',
+            'district' => 'Thrissur',
+            'region' => 'Ernakulam Region',
+            'executive_status' => 'Non-Executive',
+        ]);
+
+        Employee::factory()->create([
+            'name' => 'Other Region Officer',
+            'pen' => '100003',
+            'district' => 'Kozhikode',
+            'region' => 'Kozhikode Region',
+            'executive_status' => 'Executive',
+        ]);
+
+        $this->actingAs($viewer)
+            ->get(route('employees.index', [
+                'district' => 'Thrissur',
+                'region' => 'Ernakulam Region',
+                'executive_status' => 'Executive',
+            ]))
+            ->assertOk()
+            ->assertSee('Target Executive')
+            ->assertDontSee('Same District NonExec')
+            ->assertDontSee('Other Region Officer');
+    }
 }

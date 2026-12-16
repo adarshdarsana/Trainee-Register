@@ -44,9 +44,9 @@ class EmployeeFactory extends Factory
             'pen' => $this->faker->unique()->numerify('######'),
             'designation' => $this->faker->randomElement($designations),
             'rank_number' => $executiveStatus === 'Executive'
-                ? 'R-' . $this->faker->numerify('###')
+                ? 'R-'.$this->faker->numerify('###')
                 : null,
-            'station_office' => 'Fire & Rescue Station, ' . $district,
+            'station_office' => 'Fire & Rescue Station, '.$district,
             'district' => $district,
             'region' => $region,
             'executive_status' => $executiveStatus,
@@ -66,7 +66,7 @@ class EmployeeFactory extends Factory
                 'Certificate in Industrial Safety',
                 'ITI Electrician',
             ]),
-            'home_address' => $this->faker->streetAddress() . ', ' . $district . ' District, PIN ' . $this->faker->numerify('6#####'),
+            'home_address' => $this->faker->streetAddress().', '.$district.' District, PIN '.$this->faker->numerify('6#####'),
             'particulars_remarks' => $this->faker->optional(0.3)->sentence(6),
             'general_remarks' => $this->faker->optional(0.4)->sentence(8),
         ];

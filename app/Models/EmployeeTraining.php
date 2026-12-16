@@ -11,9 +11,13 @@ class EmployeeTraining extends Model
     use HasFactory;
 
     public const CATEGORY_BASIC = 'basic';
+
     public const CATEGORY_IN_SERVICE = 'in_service';
+
     public const CATEGORY_IMG = 'img';
+
     public const CATEGORY_NCDC_NFSC = 'ncdc_nfsc';
+
     public const CATEGORY_OTHER = 'other';
 
     public const CATEGORIES = [

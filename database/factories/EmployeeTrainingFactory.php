@@ -55,8 +55,8 @@ class EmployeeTrainingFactory extends Factory
 
         $base = [
             'category' => $category,
-            'batch_number' => 'Batch-' . $this->faker->numberBetween(1, 45) . '/' . $from->format('Y'),
-            'order_details' => 'Order No. TR-' . $this->faker->numerify('###') . '/' . $from->format('Y') . ' dtd ' . $from->copy()->subDays(10)->format('d-m-Y'),
+            'batch_number' => 'Batch-'.$this->faker->numberBetween(1, 45).'/'.$from->format('Y'),
+            'order_details' => 'Order No. TR-'.$this->faker->numerify('###').'/'.$from->format('Y').' dtd '.$from->copy()->subDays(10)->format('d-m-Y'),
             'station' => $station,
             'duration_text' => $durationText,
             'duration_from' => $from->format('Y-m-d'),
@@ -79,12 +79,12 @@ class EmployeeTrainingFactory extends Factory
                     'Basic Fire Fighting & Rescue Course',
                     'Recruit Fireman Training Course',
                 ]),
-                'order_details' => 'Appt Order No. A1-' . $this->faker->numerify('####') . '/' . $from->format('Y'),
+                'order_details' => 'Appt Order No. A1-'.$this->faker->numerify('####').'/'.$from->format('Y'),
                 'training_centre' => 'Kerala Fire & Rescue Services Academy, Thrissur',
                 'station_attachment' => $station,
                 'theory_attempts' => $this->faker->randomElement([1, 1, 2]),
                 'practical_attempts' => $this->faker->randomElement([1, 1, 2]),
-                'result_order_details' => 'Res Order No. B2-' . $this->faker->numerify('###') . '/' . $to->format('Y'),
+                'result_order_details' => 'Res Order No. B2-'.$this->faker->numerify('###').'/'.$to->format('Y'),
             ]),
             EmployeeTraining::CATEGORY_IN_SERVICE => array_merge($base, [
                 'course_name' => $this->faker->randomElement([
@@ -92,12 +92,12 @@ class EmployeeTrainingFactory extends Factory
                     'Pump Operation & Hydraulics',
                     'Sub Officers In-Service Course',
                 ]),
-                'order_details' => 'Dep Order No. D1-' . $this->faker->numerify('###') . '/' . $from->format('Y'),
+                'order_details' => 'Dep Order No. D1-'.$this->faker->numerify('###').'/'.$from->format('Y'),
                 'training_centre' => 'State Fire Training Academy, Viyyur',
                 'result' => $this->faker->randomElement(['Passed', 'Passed', 'Failed']),
                 'theory_attempts' => 1,
                 'practical_attempts' => $this->faker->randomElement([1, 2]),
-                'result_order_details' => 'Res Order No. S1-' . $this->faker->numerify('###') . '/' . $to->format('Y'),
+                'result_order_details' => 'Res Order No. S1-'.$this->faker->numerify('###').'/'.$to->format('Y'),
             ]),
             EmployeeTraining::CATEGORY_IMG => array_merge($base, [
                 'course_name' => $this->faker->randomElement([

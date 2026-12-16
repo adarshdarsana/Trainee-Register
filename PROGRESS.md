@@ -10,7 +10,7 @@
 - [x] **Phase 6:** Proforma-A show view and printing
 - [x] **Phase 7:** Authentication and roles
 - [x] **Phase 8:** Automated tests
-- [ ] **Phase 9:** Hardening, extras, deployment notes
+- [x] **Phase 9:** Hardening, extras, deployment notes
 
 ---
 
@@ -240,3 +240,27 @@
 
 ### Decisions Made
 - Updated `ExampleTest` to reflect the intentional Phase 2 redirect from `/` to `employees.index`.
+
+---
+
+## Phase 9: Hardening and deployment (Completed)
+
+### Files Created / Changed
+- `database/migrations/2026_12_16_105605_add_executive_status_index_to_employees_table.php`: Added index on `employees.executive_status`.
+- `app/Http/Controllers/EmployeeTrainingController.php`: Added `district`, `region`, and `executive_status` filters to `index()` and distinct dropdown options.
+- `resources/views/employees/index.blade.php`: Added `district`, `region`, and `executive_status` filter dropdowns and unified filter reset/empty state.
+- `tests/Feature/EmployeeTrainingTest.php`: Added `test_index_filters_by_district_region_and_executive_status`.
+- `README.md`: Documented requirements, setup, environment variables, seeding, test/Pint commands, and production deployment steps.
+- Ran `./vendor/bin/pint` PSR-12 formatting across `app`, `config`, `database`, `routes`, and `tests`.
+
+### Commands Run
+- `php artisan migrate --no-interaction`
+- `.\vendor\bin\pint app config database routes tests`
+- `.\vendor\bin\pint --test app config database routes tests`
+- `php artisan about`
+- `php artisan route:list`
+- `php artisan test` (`37 passed (139 assertions)` in `19.52s`)
+
+### Decisions Made
+- Verified zero N+1 queries across `index()` (`withCount`), `show()`, and `edit()` (single `load('trainings')` + `groupBy('category')`).
+- Kept optional extras (PDF export, Excel export, audit log, signature image upload) unimplemented pending user selection.

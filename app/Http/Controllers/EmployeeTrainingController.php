@@ -19,6 +19,9 @@ class EmployeeTrainingController extends Controller
         $this->authorize('viewAny', Employee::class);
 
         $search = trim((string) $request->query('search', ''));
+        $district = trim((string) $request->query('district', ''));
+        $region = trim((string) $request->query('region', ''));
+        $executiveStatus = trim((string) $request->query('executive_status', ''));
 
         $employees = Employee::withCount('trainings')
             ->when($search !== '', function ($query) use ($search) {
@@ -29,11 +32,27 @@ class EmployeeTrainingController extends Controller
                         ->orWhere('district', 'like', "%{$search}%");
                 });
             })
+            ->when($district !== '', fn ($q) => $q->where('district', $district))
+            ->when($region !== '', fn ($q) => $q->where('region', $region))
+            ->when(in_array($executiveStatus, ['Executive', 'Non-Executive'], true), function ($q) use ($executiveStatus) {
+                $q->where('executive_status', $executiveStatus);
+            })
             ->latest()
             ->paginate(15)
             ->withQueryString();
 
-        return view('employees.index', compact('employees', 'search'));
+        $districts = Employee::query()->select('district')->distinct()->orderBy('district')->pluck('district');
+        $regions = Employee::query()->select('region')->distinct()->orderBy('region')->pluck('region');
+
+        return view('employees.index', compact(
+            'employees',
+            'search',
+            'district',
+            'region',
+            'executiveStatus',
+            'districts',
+            'regions'
+        ));
     }
 
     public function create(): View

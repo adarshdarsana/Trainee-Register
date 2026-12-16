@@ -17,8 +17,11 @@
 
     <div class="card shadow-sm mb-3">
         <div class="card-body py-3">
+            @php
+                $hasFilters = $search !== '' || $district !== '' || $region !== '' || $executiveStatus !== '';
+            @endphp
             <form method="GET" action="{{ route('employees.index') }}" class="row g-2 align-items-center">
-                <div class="col-md-6 col-lg-5">
+                <div class="col-md-4 col-lg-4">
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-search"></i></span>
                         <input
@@ -26,16 +29,43 @@
                             name="search"
                             value="{{ $search }}"
                             class="form-control"
-                            placeholder="Search by Name, PEN, Station/Office, or District..."
+                            placeholder="Search Name, PEN, Station, or District..."
                             aria-label="Search employees"
                         >
                     </div>
                 </div>
+                <div class="col-sm-4 col-md-2">
+                    <select name="district" class="form-select" aria-label="Filter by District">
+                        <option value="">All Districts</option>
+                        @foreach ($districts as $districtOption)
+                            <option value="{{ $districtOption }}" @selected($district === $districtOption)>
+                                {{ $districtOption }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-sm-4 col-md-2">
+                    <select name="region" class="form-select" aria-label="Filter by Region">
+                        <option value="">All Regions</option>
+                        @foreach ($regions as $regionOption)
+                            <option value="{{ $regionOption }}" @selected($region === $regionOption)>
+                                {{ $regionOption }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-sm-4 col-md-2">
+                    <select name="executive_status" class="form-select" aria-label="Filter by Executive Status">
+                        <option value="">All Statuses</option>
+                        <option value="Executive" @selected($executiveStatus === 'Executive')>Executive</option>
+                        <option value="Non-Executive" @selected($executiveStatus === 'Non-Executive')>Non-Executive</option>
+                    </select>
+                </div>
                 <div class="col-auto">
                     <button type="submit" class="btn btn-dark">
-                        <i class="bi bi-funnel me-1"></i>Search
+                        <i class="bi bi-funnel me-1"></i>Filter
                     </button>
-                    @if ($search !== '')
+                    @if ($hasFilters)
                         <a href="{{ route('employees.index') }}" class="btn btn-outline-secondary ms-1">
                             <i class="bi bi-x-circle me-1"></i>Reset
                         </a>
@@ -115,10 +145,10 @@
                         <tr>
                             <td colspan="8" class="text-center py-5 text-muted">
                                 <i class="bi bi-inbox fs-2 d-block mb-2"></i>
-                                @if ($search !== '')
-                                    No employee records matched "<strong>{{ $search }}</strong>".
+                                @if ($hasFilters)
+                                    No employee records matched the current search or filters.
                                     <div class="mt-2">
-                                        <a href="{{ route('employees.index') }}" class="btn btn-sm btn-outline-secondary">Clear Search</a>
+                                        <a href="{{ route('employees.index') }}" class="btn btn-sm btn-outline-secondary">Clear Filters</a>
                                     </div>
                                 @else
                                     No employee records found yet.
